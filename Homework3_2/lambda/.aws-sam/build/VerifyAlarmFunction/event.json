@@ -1,0 +1,6 @@
+{
+  "body": "{\"severity\": 1, \"duration_seconds\": 12, \"signal_strength\": 0.18, \"hour_of_day\": 3, \"is_weekend\": 0}",
+  "isBase64Encoded": false,
+  "httpMethod": "POST",
+  "path": "/verify"
+}

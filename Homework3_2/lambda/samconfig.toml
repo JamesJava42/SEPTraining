@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "hw3-alarm-verifier"
+resolve_s3 = true
+s3_prefix = "hw3-alarm-verifier"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "ModelBucket=\"ricky-alarm-models-273354647337\" ModelKey=\"alarm_model.joblib\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-1"

@@ -1,0 +1,60 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: HW3.2 - Isolation Forest behind API Gateway
+
+Parameters:
+  ModelBucket:
+    Type: String
+    Description: S3 bucket holding the trained model
+  ModelKey:
+    Type: String
+    Default: alarm_model.joblib
+
+Globals:
+  Function:
+    Runtime: python3.11
+    MemorySize: 512
+    Timeout: 30
+
+Resources:
+
+  # The Layer holds the heavy ML libraries.
+  MlLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: hw3-ml-layer
+      ContentUri: ../layer/
+      CompatibleRuntimes:
+        - python3.11
+    Metadata:
+      BuildMethod: python3.11
+
+  # The Lambda function. Its CodeUri is just app.py + small files.
+  VerifyAlarmFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: verify-alarm
+      CodeUri: ../lambda/
+      Handler: app.lambda_handler
+      Layers:
+        - !Ref MlLayer
+      Environment:
+        Variables:
+          MODEL_BUCKET: !Ref ModelBucket
+          MODEL_KEY:    !Ref ModelKey
+      Policies:
+        # Auto-generates a least-privilege IAM policy: read-only to one bucket.
+        - S3ReadPolicy:
+            BucketName: !Ref ModelBucket
+      # API Gateway is auto-created from the Events block.
+      Events:
+        Verify:
+          Type: Api
+          Properties:
+            Path: /verify
+            Method: post
+
+Outputs:
+  ApiUrl:
+    Description: Public POST URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/verify"
