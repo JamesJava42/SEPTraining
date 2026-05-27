@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: upload-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    raw-bucket: ${RAW_BUCKET:}
+  upload:
+    url-ttl-seconds: 600
+
+logging:
+  level:
+    com.ricky.upload: INFO
+    software.amazon.awssdk: WARN

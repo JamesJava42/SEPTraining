@@ -1,0 +1,46 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform.lock.hcl
+crash.log
+crash.*.log
+*.tfvars.local
+
+# Built artifacts
+spring-boot-upload/target/
+*.class
+*.jar
+!**/upload-service.jar
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Generated archives
+terraform/modules/lambda/lambda_package.zip
+terraform/modules/step_functions/sourcedir.tar
+terraform/modules/step_functions/sourcedir.tar.gz
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data
+data_gen/sensors.csv
+data_gen/sample_sensors.csv
+*.csv
+!data_gen/sample_sensors.csv
+
+# Logs / outputs
+out.json
+*.log

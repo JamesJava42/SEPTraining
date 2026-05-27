@@ -1,0 +1,10 @@
+output "raw_bucket_name" { value = aws_s3_bucket.this["raw"].id }
+output "raw_bucket_arn" { value = aws_s3_bucket.this["raw"].arn }
+output "cleaned_bucket_name" { value = aws_s3_bucket.this["cleaned"].id }
+output "cleaned_bucket_arn" { value = aws_s3_bucket.this["cleaned"].arn }
+output "parquet_bucket_name" { value = aws_s3_bucket.this["parquet"].id }
+output "parquet_bucket_arn" { value = aws_s3_bucket.this["parquet"].arn }
+output "models_bucket_name" { value = aws_s3_bucket.this["models"].id }
+output "models_bucket_arn" { value = aws_s3_bucket.this["models"].arn }
+output "artifacts_bucket_name" { value = aws_s3_bucket.this["artifacts"].id }
+output "artifacts_bucket_arn" { value = aws_s3_bucket.this["artifacts"].arn }

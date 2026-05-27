@@ -1,0 +1,78 @@
+{
+  "Comment": "Glue ETL (clean csv -> parquet) then SageMaker training",
+  "StartAt": "RunGlueJob1Clean",
+  "States": {
+    "RunGlueJob1Clean": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "hw4-dev-job1-clean",
+        "Arguments": {
+          "--SOURCE_KEY.$": "$.objectKey"
+        }
+      },
+      "ResultPath": "$.glueJob1Result",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Next": "RunGlueJob2Parquet"
+    },
+    "RunGlueJob2Parquet": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "hw4-dev-job2-parquet"
+      },
+      "ResultPath": "$.glueJob2Result",
+      "Next": "StartSageMakerTraining"
+    },
+    "StartSageMakerTraining": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sagemaker:createTrainingJob.sync",
+      "Parameters": {
+        "TrainingJobName.$": "States.Format('hw4-dev-train-{}', $$.Execution.Name)",
+        "AlgorithmSpecification": {
+          "TrainingImage": "382416733822.dkr.ecr.us-east-1.amazonaws.com/linear-learner:1",
+          "TrainingInputMode": "File"
+        },
+        "RoleArn": "REPLACE_WITH_SAGEMAKER_ROLE_ARN",
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": "s3://REPLACE_WITH_PARQUET_BUCKET/",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            },
+            "ContentType": "application/x-parquet",
+            "CompressionType": "None"
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath": "s3://REPLACE_WITH_MODELS_BUCKET/"
+        },
+        "ResourceConfig": {
+          "InstanceCount": 1,
+          "InstanceType": "ml.m5.large",
+          "VolumeSizeInGB": 10
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 1800
+        },
+        "HyperParameters": {
+          "feature_dim": "8",
+          "predictor_type": "regressor",
+          "mini_batch_size": "100"
+        }
+      },
+      "End": true
+    }
+  }
+}
